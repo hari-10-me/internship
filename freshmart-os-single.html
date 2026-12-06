@@ -1,0 +1,3479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FreshMart OS" />
+  <meta name="description" content="FreshMart OS Supermarket Management System — POS billing, inventory control, suppliers, loyalty & staff management." />
+  <title>FreshMart OS — Supermarket Management System</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 20h6l4 20h18l4-14H24' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='47' r='3' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='47' r='3' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg-canvas: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --bg-sidebar-active: #059669;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #f8fafc;
+
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --brand-primary: #059669;
+  --brand-primary-hover: #047857;
+  --brand-primary-soft: #ecfdf5;
+  --brand-accent: #0284c7;
+  --brand-accent-soft: #e0f2fe;
+
+  --warn-color: #d97706;
+  --warn-soft: #fef3c7;
+  --danger-color: #dc2626;
+  --danger-soft: #fee2e2;
+  --success-color: #16a34a;
+  --success-soft: #dcfce7;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Shell Layout */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 264px;
+  background: var(--bg-sidebar);
+  color: var(--text-inverse);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 30;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: block;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-group-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  font-weight: 700;
+  padding: 12px 12px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.nav-item:hover {
+  background: var(--bg-sidebar-hover);
+  color: #fff;
+}
+
+.nav-item.active {
+  background: var(--bg-sidebar-active);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+}
+
+.nav-item.active svg {
+  opacity: 1;
+}
+
+.nav-pill {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-pill.warn {
+  background: #f59e0b;
+  color: #111827;
+}
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.active-shift-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.shift-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+  flex-shrink: 0;
+}
+
+.shift-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.82rem;
+}
+
+.shift-label {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.btn-ghost-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-ghost-sm:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.btn-ghost-sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Main Area */
+.main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.global-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 270px;
+}
+
+.global-search-box svg {
+  position: absolute;
+  left: 11px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.global-search-box input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.global-search-box input:focus {
+  border-color: var(--brand-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
+.clock-pill {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  padding: 9px 15px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+.btn-primary {
+  background: var(--brand-primary);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+}
+
+.btn-primary:hover {
+  background: var(--brand-primary-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #fff;
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger-color);
+}
+
+.btn-danger-soft:hover {
+  background: #fecaca;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+}
+
+.icon-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mobile-menu-btn,
+.mobile-close-btn {
+  display: none;
+}
+
+/* View Container */
+.view-container {
+  padding: 24px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Cards & Grids */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.kpi-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.kpi-icon.green {
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+}
+
+.kpi-icon.blue {
+  background: var(--brand-accent-soft);
+  color: var(--brand-accent);
+}
+
+.kpi-icon.amber {
+  background: var(--warn-soft);
+  color: var(--warn-color);
+}
+
+.kpi-icon.red {
+  background: var(--danger-soft);
+  color: var(--danger-color);
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dashboard-split {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 18px;
+}
+
+.dashboard-split-equal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+/* Charts */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 195px;
+  padding-top: 16px;
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar-value {
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.bar-fill {
+  width: 100%;
+  max-width: 44px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  transition: height 0.3s ease;
+  min-height: 6px;
+}
+
+.bar-col.today .bar-fill {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+}
+
+.bar-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.category-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cat-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cat-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-canvas);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-primary);
+}
+
+.progress-fill.warn {
+  background: var(--warn-color);
+}
+
+.progress-fill.danger {
+  background: var(--danger-color);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-green {
+  background: var(--success-soft);
+  color: #15803d;
+}
+
+.badge-amber {
+  background: var(--warn-soft);
+  color: #b45309;
+}
+
+.badge-red {
+  background: var(--danger-soft);
+  color: #b91c1c;
+}
+
+.badge-blue {
+  background: var(--brand-accent-soft);
+  color: #0369a1;
+}
+
+.badge-slate {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Tables */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toolbar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.input,
+.select {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+th {
+  text-align: left;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 700;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background: #fafcff;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* POS Terminal Layout */
+.pos-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 20px;
+  align-items: start;
+}
+
+.pos-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pos-search-bar {
+  display: flex;
+  gap: 10px;
+}
+
+.pos-search-bar input {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-size: 0.94rem;
+  outline: none;
+}
+
+.pos-search-bar input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-btn {
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--text-secondary);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.pill-btn:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.pill-btn.active {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.pos-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.pos-product-card {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  position: relative;
+}
+
+.pos-product-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.pos-product-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pos-prod-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pos-prod-emoji {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.pos-prod-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.pos-prod-sku {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.pos-prod-bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.pos-prod-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--brand-primary);
+}
+
+.pos-prod-unit {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+/* POS Register Panel */
+.pos-register {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 18px;
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cart-items {
+  max-height: 290px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.cart-item-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.cart-item-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-item-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 2px 4px;
+}
+
+.qty-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.qty-btn:hover {
+  background: var(--bg-canvas);
+}
+
+.qty-val {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-summary {
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.86rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary);
+}
+
+.summary-row.total {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  margin-top: 4px;
+}
+
+.payment-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pay-tab {
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  border-radius: 9px;
+  padding: 8px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pay-tab.active {
+  background: var(--brand-primary-soft);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+/* Alert List */
+.alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alert-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+/* Forms & Modals */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Thermal Receipt */
+.receipt-paper {
+  background: #fffdf8;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.receipt-center {
+  text-align: center;
+}
+
+.receipt-divider {
+  border-top: 1px dashed #94a3b8;
+  margin: 10px 0;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: #0f172a;
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  border-left: 4px solid var(--brand-primary);
+  animation: slideUp 0.2s ease;
+}
+
+.toast.warn {
+  border-left-color: var(--warn-color);
+}
+
+.toast.error {
+  border-left-color: var(--danger-color);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-split,
+  .dashboard-split-equal,
+  .pos-layout {
+    grid-template-columns: 1fr;
+  }
+  .pos-register {
+    position: static;
+  }
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .mobile-menu-btn,
+  .mobile-close-btn {
+    display: grid;
+  }
+  .global-search-box,
+  .clock-pill {
+    display: none;
+  }
+  .topbar {
+    padding: 12px 16px;
+  }
+  .view-container {
+    padding: 16px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .receipt-paper,
+  .receipt-paper * {
+    visibility: visible;
+  }
+  .receipt-paper {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 20h6l4 20h18l4-14H24' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='47' r='3' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='47' r='3' fill='%23ffffff'/%3E%3C/svg%3E" alt="FreshMart OS icon" class="brand-logo" width="40" height="40" />
+        <div class="brand-text">
+          <span class="brand-name">FreshMart OS</span>
+          <span class="brand-sub">Supermarket Suite</span>
+        </div>
+        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <div class="nav-group-label">Operations</div>
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="pos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>POS Terminal</span>
+          <span class="nav-pill" id="cartNavBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="inventory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Inventory</span>
+          <span class="nav-pill warn" id="lowStockNavBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="sales">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span>Sales & Invoices</span>
+        </button>
+
+        <div class="nav-group-label">Supply & People</div>
+        <button class="nav-item" data-view="suppliers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Suppliers & POs</span>
+        </button>
+        <button class="nav-item" data-view="customers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customers & Loyalty</span>
+        </button>
+        <button class="nav-item" data-view="staff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+          <span>Staff & Shifts</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-shift-card">
+          <div class="shift-status-dot"></div>
+          <div class="shift-info">
+            <span class="shift-label">Active Cashier</span>
+            <strong id="activeCashierName">Ananya Sharma</strong>
+          </div>
+        </div>
+        <button class="btn-ghost-sm" id="installAppBtn" hidden title="Install FreshMart OS as a standalone web app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install Web App
+        </button>
+        <button class="btn-ghost-sm" id="resetDemoBtn" title="Restore sample supermarket data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Store Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Live retail performance, stock health & billing activity</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="global-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="globalSearchInput" placeholder="Jump to SKU, product, or invoice..." aria-label="Global search" />
+          </div>
+          <div class="clock-pill" id="liveClock">--:--</div>
+          <button class="btn btn-primary" id="quickPosBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Checkout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <main class="view-container" id="viewContainer">
+        <!-- Views are rendered by js/app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Backdrop -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-dialog" id="modalDialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+(function () {
+  const STORAGE_KEY = 'freshmart_os_state_v1';
+
+  function isoDaysFromNow(daysOffset) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysOffset);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function isoTimestampDaysAgo(daysAgo, hour = 11, minute = 30) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    d.setHours(hour, minute, 0, 0);
+    return d.toISOString();
+  }
+
+  function createSeedState() {
+    const suppliers = [
+      { id: 'SUP-01', name: 'GreenValley Organics', category: 'Fresh Produce', contact: 'Rohan Nair', phone: '+91 98450 11234', email: 'orders@greenvalley.in', leadDays: 1 },
+      { id: 'SUP-02', name: 'Amrutha Dairy Co.', category: 'Dairy & Eggs', contact: 'Meera Patel', phone: '+91 98220 44510', email: 'dispatch@amruthadairy.in', leadDays: 1 },
+      { id: 'SUP-03', name: 'Golden Crust Bakery', category: 'Bakery', contact: 'Vikram Menon', phone: '+91 97400 77812', email: 'supply@goldencrust.in', leadDays: 1 },
+      { id: 'SUP-04', name: 'Deccan Grains & Staples', category: 'Pantry & Staples', contact: 'Suresh Iyer', phone: '+91 99001 33490', email: 'b2b@deccangrains.com', leadDays: 3 },
+      { id: 'SUP-05', name: 'Sparkle Home & Care', category: 'Household', contact: 'Kavita Rao', phone: '+91 98860 99120', email: 'wholesale@sparklecare.in', leadDays: 4 }
+    ];
+
+    const products = [
+      { id: 'PRD-101', sku: 'FRU-101', barcode: '890100101', name: 'Organic Fuji Apples', category: 'Fresh Produce', emoji: '🍎', unit: 'kg', costPrice: 120, price: 185, taxRate: 0, stock: 42, minStock: 15, expiryDate: isoDaysFromNow(10), supplierId: 'SUP-01' },
+      { id: 'PRD-102', sku: 'FRU-102', barcode: '890100102', name: 'Cavendish Bananas', category: 'Fresh Produce', emoji: '🍌', unit: 'dozen', costPrice: 38, price: 62, taxRate: 0, stock: 9, minStock: 12, expiryDate: isoDaysFromNow(3), supplierId: 'SUP-01' },
+      { id: 'PRD-103', sku: 'VEG-103', barcode: '890100103', name: 'Vine Tomatoes', category: 'Fresh Produce', emoji: '🍅', unit: 'kg', costPrice: 28, price: 48, taxRate: 0, stock: 34, minStock: 12, expiryDate: isoDaysFromNow(5), supplierId: 'SUP-01' },
+      { id: 'PRD-104', sku: 'VEG-104', barcode: '890100104', name: 'Baby Spinach Pack', category: 'Fresh Produce', emoji: '🥬', unit: '250g', costPrice: 24, price: 45, taxRate: 0, stock: 6, minStock: 10, expiryDate: isoDaysFromNow(2), supplierId: 'SUP-01' },
+      { id: 'PRD-201', sku: 'DRY-201', barcode: '890200201', name: 'Farm Fresh Whole Milk', category: 'Dairy & Eggs', emoji: '🥛', unit: '1L', costPrice: 52, price: 68, taxRate: 5, stock: 54, minStock: 20, expiryDate: isoDaysFromNow(4), supplierId: 'SUP-02' },
+      { id: 'PRD-202', sku: 'DRY-202', barcode: '890200202', name: 'Free-Range Brown Eggs', category: 'Dairy & Eggs', emoji: '🥚', unit: '12 pcs', costPrice: 82, price: 115, taxRate: 0, stock: 11, minStock: 14, expiryDate: isoDaysFromNow(12), supplierId: 'SUP-02' },
+      { id: 'PRD-203', sku: 'DRY-203', barcode: '890200203', name: 'Greek Yogurt Plain', category: 'Dairy & Eggs', emoji: '🥣', unit: '400g', costPrice: 75, price: 110, taxRate: 5, stock: 19, minStock: 10, expiryDate: isoDaysFromNow(6), supplierId: 'SUP-02' },
+      { id: 'PRD-204', sku: 'DRY-204', barcode: '890200204', name: 'Salted Cream Butter', category: 'Dairy & Eggs', emoji: '🧈', unit: '500g', costPrice: 210, price: 275, taxRate: 12, stock: 26, minStock: 8, expiryDate: isoDaysFromNow(45), supplierId: 'SUP-02' },
+      { id: 'PRD-301', sku: 'BKR-301', barcode: '890300301', name: 'Multigrain Sourdough Loaf', category: 'Bakery', emoji: '🍞', unit: '450g', costPrice: 55, price: 95, taxRate: 5, stock: 8, minStock: 10, expiryDate: isoDaysFromNow(2), supplierId: 'SUP-03' },
+      { id: 'PRD-302', sku: 'BKR-302', barcode: '890300302', name: 'Butter Croissants (4-Pack)', category: 'Bakery', emoji: '🥐', unit: 'pack', costPrice: 95, price: 160, taxRate: 5, stock: 14, minStock: 8, expiryDate: isoDaysFromNow(3), supplierId: 'SUP-03' },
+      { id: 'PRD-401', sku: 'PNT-401', barcode: '890400401', name: 'Aged Basmati Rice', category: 'Pantry & Staples', emoji: '🌾', unit: '5kg', costPrice: 440, price: 590, taxRate: 5, stock: 28, minStock: 10, expiryDate: isoDaysFromNow(260), supplierId: 'SUP-04' },
+      { id: 'PRD-402', sku: 'PNT-402', barcode: '890400402', name: 'Extra Virgin Olive Oil', category: 'Pantry & Staples', emoji: '🫒', unit: '1L', costPrice: 680, price: 895, taxRate: 12, stock: 16, minStock: 6, expiryDate: isoDaysFromNow(300), supplierId: 'SUP-04' },
+      { id: 'PRD-403', sku: 'PNT-403', barcode: '890400403', name: 'Wildflower Raw Honey', category: 'Pantry & Staples', emoji: '🍯', unit: '500g', costPrice: 240, price: 340, taxRate: 5, stock: 22, minStock: 8, expiryDate: isoDaysFromNow(400), supplierId: 'SUP-04' },
+      { id: 'PRD-501', sku: 'BEV-501', barcode: '890500501', name: 'Cold-Pressed Orange Juice', category: 'Beverages', emoji: '🍊', unit: '1L', costPrice: 110, price: 165, taxRate: 12, stock: 15, minStock: 10, expiryDate: isoDaysFromNow(5), supplierId: 'SUP-01' },
+      { id: 'PRD-502', sku: 'BEV-502', barcode: '890500502', name: 'Arabica Roast Coffee Beans', category: 'Beverages', emoji: '☕', unit: '250g', costPrice: 260, price: 380, taxRate: 12, stock: 21, minStock: 8, expiryDate: isoDaysFromNow(180), supplierId: 'SUP-04' },
+      { id: 'PRD-503', sku: 'BEV-503', barcode: '890500503', name: 'Sparkling Mineral Water (6pk)', category: 'Beverages', emoji: '💧', unit: '6x500ml', costPrice: 130, price: 190, taxRate: 12, stock: 0, minStock: 10, expiryDate: isoDaysFromNow(320), supplierId: 'SUP-04' },
+      { id: 'PRD-601', sku: 'HHD-601', barcode: '890600601', name: 'Plant-Based Dish Liquid', category: 'Household', emoji: '🧴', unit: '750ml', costPrice: 135, price: 210, taxRate: 18, stock: 31, minStock: 10, expiryDate: isoDaysFromNow(500), supplierId: 'SUP-05' },
+      { id: 'PRD-602', sku: 'HHD-602', barcode: '890600602', name: 'Eco Bamboo Paper Towels', category: 'Household', emoji: '🧻', unit: '4 rolls', costPrice: 150, price: 230, taxRate: 12, stock: 7, minStock: 12, expiryDate: isoDaysFromNow(700), supplierId: 'SUP-05' }
+    ];
+
+    const customers = [
+      { id: 'CUS-00', name: 'Walk-in Customer', phone: '-', email: '-', tier: 'Standard', points: 0, totalSpent: 0 },
+      { id: 'CUS-01', name: 'Priya Krishnan', phone: '+91 98451 22319', email: 'priya.k@email.com', tier: 'Gold', points: 1420, totalSpent: 28450 },
+      { id: 'CUS-02', name: 'Arjun Deshmukh', phone: '+91 98204 88102', email: 'arjun.d@email.com', tier: 'Silver', points: 680, totalSpent: 14920 },
+      { id: 'CUS-03', name: 'Neha Kulkarni', phone: '+91 99012 56741', email: 'neha.k@email.com', tier: 'Gold', points: 1950, totalSpent: 39100 },
+      { id: 'CUS-04', name: 'Karthik Subramanian', phone: '+91 97310 66218', email: 'karthik.s@email.com', tier: 'Bronze', points: 240, totalSpent: 5180 }
+    ];
+
+    const staff = [
+      { id: 'STF-01', name: 'Ananya Sharma', role: 'Lead Cashier', shift: 'Morning (07:00 - 15:00)', status: 'On Duty', register: 'POS-01' },
+      { id: 'STF-02', name: 'Rahul Verma', role: 'Store Manager', shift: 'Full Day (09:00 - 18:00)', status: 'On Duty', register: 'Admin' },
+      { id: 'STF-03', name: 'Deepika Nair', role: 'Cashier', shift: 'Evening (14:00 - 22:00)', status: 'Off Duty', register: 'POS-02' },
+      { id: 'STF-04', name: 'Mohammed Irfan', role: 'Inventory Clerk', shift: 'Morning (06:00 - 14:00)', status: 'On Duty', register: 'Backstore' }
+    ];
+
+    const purchaseOrders = [
+      { id: 'PO-2041', supplierId: 'SUP-01', productId: 'PRD-102', productName: 'Cavendish Bananas', qty: 30, unitCost: 38, totalCost: 1140, status: 'Pending', expectedDate: isoDaysFromNow(1), createdAt: isoTimestampDaysAgo(1, 9, 15) },
+      { id: 'PO-2042', supplierId: 'SUP-04', productId: 'PRD-503', productName: 'Sparkling Mineral Water (6pk)', qty: 24, unitCost: 130, totalCost: 3120, status: 'Pending', expectedDate: isoDaysFromNow(2), createdAt: isoTimestampDaysAgo(0, 10, 0) },
+      { id: 'PO-2039', supplierId: 'SUP-02', productId: 'PRD-201', productName: 'Farm Fresh Whole Milk', qty: 40, unitCost: 52, totalCost: 2080, status: 'Received', expectedDate: isoDaysFromNow(-1), createdAt: isoTimestampDaysAgo(2, 8, 30) }
+    ];
+
+    const sales = [
+      {
+        id: 'INV-1008',
+        createdAt: isoTimestampDaysAgo(0, 10, 22),
+        customerId: 'CUS-01',
+        customerName: 'Priya Krishnan',
+        cashier: 'Ananya Sharma',
+        paymentMethod: 'UPI',
+        discountPct: 5,
+        subtotal: 1210,
+        discountAmount: 60.5,
+        taxAmount: 74.2,
+        total: 1223.7,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-401', name: 'Aged Basmati Rice', qty: 1, price: 590, taxRate: 5 },
+          { productId: 'PRD-101', name: 'Organic Fuji Apples', qty: 2, price: 185, taxRate: 0 },
+          { productId: 'PRD-203', name: 'Greek Yogurt Plain', qty: 1, price: 110, taxRate: 5 },
+          { productId: 'PRD-301', name: 'Multigrain Sourdough Loaf', qty: 1, price: 95, taxRate: 5 },
+          { productId: 'PRD-104', name: 'Baby Spinach Pack', qty: 1, price: 45, taxRate: 0 }
+        ]
+      },
+      {
+        id: 'INV-1007',
+        createdAt: isoTimestampDaysAgo(0, 9, 14),
+        customerId: 'CUS-02',
+        customerName: 'Arjun Deshmukh',
+        cashier: 'Ananya Sharma',
+        paymentMethod: 'Card',
+        discountPct: 0,
+        subtotal: 828,
+        discountAmount: 0,
+        taxAmount: 64.9,
+        total: 892.9,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-502', name: 'Arabica Roast Coffee Beans', qty: 1, price: 380, taxRate: 12 },
+          { productId: 'PRD-204', name: 'Salted Cream Butter', qty: 1, price: 275, taxRate: 12 },
+          { productId: 'PRD-201', name: 'Farm Fresh Whole Milk', qty: 1, price: 68, taxRate: 5 },
+          { productId: 'PRD-102', name: 'Cavendish Bananas', qty: 1, price: 62, taxRate: 0 },
+          { productId: 'PRD-103', name: 'Vine Tomatoes', qty: 1, price: 43, taxRate: 0 }
+        ]
+      },
+      {
+        id: 'INV-1006',
+        createdAt: isoTimestampDaysAgo(1, 17, 45),
+        customerId: 'CUS-03',
+        customerName: 'Neha Kulkarni',
+        cashier: 'Deepika Nair',
+        paymentMethod: 'Card',
+        discountPct: 5,
+        subtotal: 1645,
+        discountAmount: 82.25,
+        taxAmount: 141.5,
+        total: 1704.25,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-402', name: 'Extra Virgin Olive Oil', qty: 1, price: 895, taxRate: 12 },
+          { productId: 'PRD-403', name: 'Wildflower Raw Honey', qty: 1, price: 340, taxRate: 5 },
+          { productId: 'PRD-601', name: 'Plant-Based Dish Liquid', qty: 1, price: 210, taxRate: 18 },
+          { productId: 'PRD-302', name: 'Butter Croissants (4-Pack)', qty: 1, price: 160, taxRate: 5 }
+        ]
+      },
+      {
+        id: 'INV-1005',
+        createdAt: isoTimestampDaysAgo(2, 13, 10),
+        customerId: 'CUS-00',
+        customerName: 'Walk-in Customer',
+        cashier: 'Ananya Sharma',
+        paymentMethod: 'Cash',
+        discountPct: 0,
+        subtotal: 615,
+        discountAmount: 0,
+        taxAmount: 31.2,
+        total: 646.2,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-202', name: 'Free-Range Brown Eggs', qty: 2, price: 115, taxRate: 0 },
+          { productId: 'PRD-501', name: 'Cold-Pressed Orange Juice', qty: 2, price: 165, taxRate: 12 },
+          { productId: 'PRD-103', name: 'Vine Tomatoes', qty: 1, price: 55, taxRate: 0 }
+        ]
+      },
+      {
+        id: 'INV-1004',
+        createdAt: isoTimestampDaysAgo(3, 16, 20),
+        customerId: 'CUS-04',
+        customerName: 'Karthik Subramanian',
+        cashier: 'Deepika Nair',
+        paymentMethod: 'UPI',
+        discountPct: 0,
+        subtotal: 1180,
+        discountAmount: 0,
+        taxAmount: 85.4,
+        total: 1265.4,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-401', name: 'Aged Basmati Rice', qty: 2, price: 590, taxRate: 5 }
+        ]
+      },
+      {
+        id: 'INV-1003',
+        createdAt: isoTimestampDaysAgo(4, 11, 5),
+        customerId: 'CUS-01',
+        customerName: 'Priya Krishnan',
+        cashier: 'Ananya Sharma',
+        paymentMethod: 'Card',
+        discountPct: 5,
+        subtotal: 980,
+        discountAmount: 49,
+        taxAmount: 62.5,
+        total: 993.5,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-602', name: 'Eco Bamboo Paper Towels', qty: 2, price: 230, taxRate: 12 },
+          { productId: 'PRD-502', name: 'Arabica Roast Coffee Beans', qty: 1, price: 380, taxRate: 12 },
+          { productId: 'PRD-201', name: 'Farm Fresh Whole Milk', qty: 2, price: 70, taxRate: 5 }
+        ]
+      },
+      {
+        id: 'INV-1002',
+        createdAt: isoTimestampDaysAgo(5, 18, 40),
+        customerId: 'CUS-00',
+        customerName: 'Walk-in Customer',
+        cashier: 'Deepika Nair',
+        paymentMethod: 'Cash',
+        discountPct: 0,
+        subtotal: 740,
+        discountAmount: 0,
+        taxAmount: 42.8,
+        total: 782.8,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-403', name: 'Wildflower Raw Honey', qty: 1, price: 340, taxRate: 5 },
+          { productId: 'PRD-204', name: 'Salted Cream Butter', qty: 1, price: 275, taxRate: 12 },
+          { productId: 'PRD-301', name: 'Multigrain Sourdough Loaf', qty: 1, price: 125, taxRate: 5 }
+        ]
+      },
+      {
+        id: 'INV-1001',
+        createdAt: isoTimestampDaysAgo(6, 12, 50),
+        customerId: 'CUS-03',
+        customerName: 'Neha Kulkarni',
+        cashier: 'Ananya Sharma',
+        paymentMethod: 'UPI',
+        discountPct: 0,
+        subtotal: 1385,
+        discountAmount: 0,
+        taxAmount: 98.1,
+        total: 1483.1,
+        status: 'Completed',
+        items: [
+          { productId: 'PRD-402', name: 'Extra Virgin Olive Oil', qty: 1, price: 895, taxRate: 12 },
+          { productId: 'PRD-101', name: 'Organic Fuji Apples', qty: 2, price: 185, taxRate: 0 },
+          { productId: 'PRD-203', name: 'Greek Yogurt Plain', qty: 1, price: 120, taxRate: 5 }
+        ]
+      }
+    ];
+
+    return {
+      activeCashierId: 'STF-01',
+      nextInvoiceNum: 1009,
+      nextPoNum: 2043,
+      products,
+      suppliers,
+      purchaseOrders,
+      customers,
+      staff,
+      sales
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const seed = createSeedState();
+        saveState(seed);
+        return seed;
+      }
+      return JSON.parse(raw);
+    } catch {
+      return createSeedState();
+    }
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors in restricted modes
+    }
+  }
+
+  window.FreshMartStore = {
+    loadState,
+    saveState,
+    resetState() {
+      const fresh = createSeedState();
+      saveState(fresh);
+      return fresh;
+    },
+    isoDaysFromNow
+  };
+})();
+
+  </script>
+  <script>
+(function () {
+  let state = FreshMartStore.loadState();
+
+  // Ephemeral UI state
+  const ui = {
+    view: 'dashboard',
+    globalSearch: '',
+    posSearch: '',
+    posCategory: 'All',
+    invSearch: '',
+    invCategory: 'All',
+    invFilter: 'all', // all | low | expiring | out
+    salesSearch: '',
+    salesMethod: 'All',
+    cart: [], // { productId, qty }
+    cartCustomerId: 'CUS-00',
+    cartDiscountPct: 0,
+    cartPaymentMethod: 'UPI',
+    cashTendered: ''
+  };
+
+  const VIEW_META = {
+    dashboard: { title: 'Store Dashboard', subtitle: 'Live retail performance, stock health & billing activity' },
+    pos: { title: 'POS Billing Terminal', subtitle: 'Fast barcode lookup, loyalty checkout & thermal receipts' },
+    inventory: { title: 'Inventory & Stock Control', subtitle: 'Manage SKUs, pricing, expiry dates & stock adjustments' },
+    sales: { title: 'Sales & Invoices', subtitle: 'Transaction audit log, printable receipts & returns' },
+    suppliers: { title: 'Suppliers & Purchase Orders', subtitle: 'Vendor directory and incoming stock replenishment' },
+    customers: { title: 'Customers & Loyalty', subtitle: 'Shopper profiles, loyalty tiers & reward points' },
+    staff: { title: 'Staff & Shift Roster', subtitle: 'Cashiers, store managers & active POS terminal assignment' }
+  };
+
+  const CATEGORIES = ['All', 'Fresh Produce', 'Dairy & Eggs', 'Bakery', 'Pantry & Staples', 'Beverages', 'Household'];
+
+  // ---------- Utilities ----------
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatMoney(amount) {
+    return '₹' + Number(amount || 0).toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return d.toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function daysUntil(dateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(dateStr + 'T00:00:00');
+    return Math.round((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function getActiveCashier() {
+    return state.staff.find((s) => s.id === state.activeCashierId) || state.staff[0] || { name: 'Cashier' };
+  }
+
+  function persist() {
+    FreshMartStore.saveState(state);
+    updateNavBadges();
+  }
+
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 3200);
+  }
+
+  function openModal(title, htmlContent) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = htmlContent;
+    document.getElementById('modalBackdrop').hidden = false;
+  }
+
+  function closeModal() {
+    document.getElementById('modalBackdrop').hidden = true;
+    document.getElementById('modalBody').innerHTML = '';
+  }
+
+  function updateNavBadges() {
+    const lowCount = state.products.filter((p) => p.stock <= p.minStock).length;
+    const lowBadge = document.getElementById('lowStockNavBadge');
+    if (lowCount > 0) {
+      lowBadge.textContent = lowCount;
+      lowBadge.hidden = false;
+    } else {
+      lowBadge.hidden = true;
+    }
+
+    const cartTotalQty = ui.cart.reduce((sum, item) => sum + item.qty, 0);
+    const cartBadge = document.getElementById('cartNavBadge');
+    if (cartTotalQty > 0) {
+      cartBadge.textContent = cartTotalQty;
+      cartBadge.hidden = false;
+    } else {
+      cartBadge.hidden = true;
+    }
+
+    document.getElementById('activeCashierName').textContent = getActiveCashier().name;
+  }
+
+  function setView(viewName) {
+    ui.view = viewName;
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.view === viewName);
+    });
+    const meta = VIEW_META[viewName] || VIEW_META.dashboard;
+    document.getElementById('pageTitle').textContent = meta.title;
+    document.getElementById('pageSubtitle').textContent = meta.subtitle;
+    document.getElementById('sidebar').classList.remove('open');
+    renderView();
+  }
+
+  // ---------- Cart & POS Logic ----------
+  function computeCartTotals() {
+    let subtotal = 0;
+    let taxAmount = 0;
+    const detailed = [];
+
+    for (const entry of ui.cart) {
+      const prod = state.products.find((p) => p.id === entry.productId);
+      if (!prod) continue;
+      const lineSub = prod.price * entry.qty;
+      subtotal += lineSub;
+      detailed.push({ prod, qty: entry.qty, lineSub });
+    }
+
+    const discountPct = Math.max(0, Math.min(50, Number(ui.cartDiscountPct) || 0));
+    const discountFactor = 1 - discountPct / 100;
+    const discountAmount = subtotal * (discountPct / 100);
+
+    for (const item of detailed) {
+      taxAmount += item.lineSub * discountFactor * (item.prod.taxRate / 100);
+    }
+
+    const total = subtotal - discountAmount + taxAmount;
+    return { detailed, subtotal, discountPct, discountAmount, taxAmount, total };
+  }
+
+  function addToCart(productId) {
+    const prod = state.products.find((p) => p.id === productId);
+    if (!prod) return;
+    if (prod.stock <= 0) {
+      showToast(`${prod.name} is out of stock`, 'error');
+      return;
+    }
+    const existing = ui.cart.find((c) => c.productId === productId);
+    if (existing) {
+      if (existing.qty >= prod.stock) {
+        showToast(`Only ${prod.stock} ${prod.unit} available in stock`, 'warn');
+        return;
+      }
+      existing.qty += 1;
+    } else {
+      ui.cart.push({ productId, qty: 1 });
+    }
+    updateNavBadges();
+    if (ui.view === 'pos') renderView();
+  }
+
+  function updateCartQty(productId, delta) {
+    const idx = ui.cart.findIndex((c) => c.productId === productId);
+    if (idx === -1) return;
+    const prod = state.products.find((p) => p.id === productId);
+    const nextQty = ui.cart[idx].qty + delta;
+    if (nextQty <= 0) {
+      ui.cart.splice(idx, 1);
+    } else if (prod && nextQty > prod.stock) {
+      showToast(`Max available stock reached (${prod.stock})`, 'warn');
+      return;
+    } else {
+      ui.cart[idx].qty = nextQty;
+    }
+    updateNavBadges();
+    renderView();
+  }
+
+  function completeSale() {
+    if (ui.cart.length === 0) {
+      showToast('Add at least one item to checkout', 'warn');
+      return;
+    }
+    const totals = computeCartTotals();
+    if (ui.cartPaymentMethod === 'Cash' && ui.cashTendered !== '' && Number(ui.cashTendered) < totals.total) {
+      showToast('Cash tendered is less than the grand total', 'error');
+      return;
+    }
+
+    // Deduct stock
+    const invoiceItems = [];
+    for (const item of totals.detailed) {
+      item.prod.stock = Math.max(0, item.prod.stock - item.qty);
+      invoiceItems.push({
+        productId: item.prod.id,
+        name: item.prod.name,
+        qty: item.qty,
+        price: item.prod.price,
+        taxRate: item.prod.taxRate
+      });
+    }
+
+    const customer = state.customers.find((c) => c.id === ui.cartCustomerId) || state.customers[0];
+    const pointsEarned = customer.id !== 'CUS-00' ? Math.floor(totals.total / 25) : 0;
+    if (customer.id !== 'CUS-00') {
+      customer.points += pointsEarned;
+      customer.totalSpent += totals.total;
+      if (customer.totalSpent >= 25000) customer.tier = 'Gold';
+      else if (customer.totalSpent >= 10000) customer.tier = 'Silver';
+    }
+
+    const invoice = {
+      id: `INV-${state.nextInvoiceNum++}`,
+      createdAt: new Date().toISOString(),
+      customerId: customer.id,
+      customerName: customer.name,
+      cashier: getActiveCashier().name,
+      paymentMethod: ui.cartPaymentMethod,
+      discountPct: totals.discountPct,
+      subtotal: Number(totals.subtotal.toFixed(2)),
+      discountAmount: Number(totals.discountAmount.toFixed(2)),
+      taxAmount: Number(totals.taxAmount.toFixed(2)),
+      total: Number(totals.total.toFixed(2)),
+      pointsEarned,
+      status: 'Completed',
+      items: invoiceItems
+    };
+
+    state.sales.unshift(invoice);
+    ui.cart = [];
+    ui.cartDiscountPct = 0;
+    ui.cashTendered = '';
+    persist();
+    renderView();
+    showReceiptModal(invoice);
+    showToast(`Sale ${invoice.id} completed (${formatMoney(invoice.total)})`);
+  }
+
+  function showReceiptModal(invoice) {
+    const itemsHtml = invoice.items
+      .map(
+        (it) => `
+      <div class="receipt-line">
+        <span>${esc(it.name)} x${it.qty}</span>
+        <span>${formatMoney(it.price * it.qty)}</span>
+      </div>`
+      )
+      .join('');
+
+    openModal(
+      `Receipt — ${invoice.id}`,
+      `
+      <div class="receipt-paper">
+        <div class="receipt-center">
+          <strong>FRESHMART SUPERMARKET</strong><br/>
+          142 Market Avenue, Bengaluru 560001<br/>
+          GSTIN: 29AABCF1234M1Z5<br/>
+          ${formatDateTime(invoice.createdAt)}
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-line"><span>Invoice:</span><strong>${esc(invoice.id)}</strong></div>
+        <div class="receipt-line"><span>Cashier:</span><span>${esc(invoice.cashier)}</span></div>
+        <div class="receipt-line"><span>Customer:</span><span>${esc(invoice.customerName)}</span></div>
+        <div class="receipt-line"><span>Payment:</span><span>${esc(invoice.paymentMethod)}</span></div>
+        <div class="receipt-divider"></div>
+        ${itemsHtml}
+        <div class="receipt-divider"></div>
+        <div class="receipt-line"><span>Subtotal</span><span>${formatMoney(invoice.subtotal)}</span></div>
+        ${invoice.discountAmount > 0 ? `<div class="receipt-line"><span>Discount (${invoice.discountPct}%)</span><span>-${formatMoney(invoice.discountAmount)}</span></div>` : ''}
+        <div class="receipt-line"><span>GST / Tax</span><span>${formatMoney(invoice.taxAmount)}</span></div>
+        <div class="receipt-line" style="font-weight:700;font-size:0.95rem;margin-top:4px;">
+          <span>GRAND TOTAL</span><span>${formatMoney(invoice.total)}</span>
+        </div>
+        ${invoice.pointsEarned ? `<div class="receipt-center" style="margin-top:8px;">Loyalty Points Earned: +${invoice.pointsEarned} pts</div>` : ''}
+        <div class="receipt-divider"></div>
+        <div class="receipt-center">Thank you for shopping at FreshMart!</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="window.print()">Print Receipt</button>
+        <button class="btn btn-primary" id="receiptDoneBtn">Done</button>
+      </div>
+    `
+    );
+    document.getElementById('receiptDoneBtn').addEventListener('click', closeModal);
+  }
+
+  // ---------- Views ----------
+  function renderDashboard() {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const completedSales = state.sales.filter((s) => s.status === 'Completed');
+    const todaySales = completedSales.filter((s) => s.createdAt.slice(0, 10) === todayIso);
+    const todayRevenue = todaySales.reduce((acc, s) => acc + s.total, 0);
+    const total7DayRev = completedSales.reduce((acc, s) => acc + s.total, 0);
+    const avgBasket = completedSales.length ? total7DayRev / completedSales.length : 0;
+
+    const lowStockProducts = state.products.filter((p) => p.stock <= p.minStock);
+    const expiringProducts = state.products.filter((p) => daysUntil(p.expiryDate) <= 5);
+    const pendingPos = state.purchaseOrders.filter((po) => po.status === 'Pending');
+
+    // 7-day sales chart data
+    const dailyBuckets = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const label = i === 0 ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' });
+      const sum = completedSales
+        .filter((s) => s.createdAt.slice(0, 10) === key)
+        .reduce((acc, s) => acc + s.total, 0);
+      dailyBuckets.push({ label, sum, isToday: i === 0 });
+    }
+    const maxDay = Math.max(100, ...dailyBuckets.map((b) => b.sum));
+
+    // Category inventory valuation
+    const catTotals = {};
+    for (const p of state.products) {
+      catTotals[p.category] = (catTotals[p.category] || 0) + p.stock * p.price;
+    }
+    const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+    const maxCat = Math.max(1, ...catEntries.map((c) => c[1]));
+
+    return `
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Today's Revenue</span>
+            <div class="kpi-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value">${formatMoney(todayRevenue)}</div>
+          <div class="kpi-meta"><span class="badge badge-green">${todaySales.length} bills today</span> Avg basket ${formatMoney(avgBasket)}</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">7-Day Gross Sales</span>
+            <div class="kpi-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value">${formatMoney(total7DayRev)}</div>
+          <div class="kpi-meta">${completedSales.length} completed invoices</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Low / Out of Stock</span>
+            <div class="kpi-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value">${lowStockProducts.length} SKUs</div>
+          <div class="kpi-meta">${pendingPos.length} incoming purchase orders</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Expiring Within 5 Days</span>
+            <div class="kpi-icon red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value">${expiringProducts.length} Items</div>
+          <div class="kpi-meta">Prioritize markdown or rotation</div>
+        </div>
+      </section>
+
+      <section class="dashboard-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">7-Day Sales Performance</h2>
+              <p class="card-subtitle">Daily completed POS revenue (INR)</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-nav-go="sales">View All Invoices</button>
+          </div>
+          <div class="bar-chart">
+            ${dailyBuckets
+              .map((b) => {
+                const pct = Math.max(4, Math.round((b.sum / maxDay) * 100));
+                return `
+                  <div class="bar-col ${b.isToday ? 'today' : ''}">
+                    <span class="bar-value">${b.sum > 0 ? '₹' + Math.round(b.sum) : '₹0'}</span>
+                    <div class="bar-fill" style="height: ${pct}%" title="${b.label}: ${formatMoney(b.sum)}"></div>
+                    <span class="bar-label">${b.label}</span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Stock Value by Department</h2>
+              <p class="card-subtitle">Retail valuation across categories</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-nav-go="inventory">Manage Stock</button>
+          </div>
+          <div class="category-bars">
+            ${catEntries
+              .map(([cat, val]) => {
+                const pct = Math.round((val / maxCat) * 100);
+                return `
+                  <div class="cat-bar-row">
+                    <div class="cat-bar-head">
+                      <span>${esc(cat)}</span>
+                      <span class="mono">${formatMoney(val)}</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-split-equal">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Restock & Expiry Alerts</h2>
+              <p class="card-subtitle">Actionable shelf alerts needing attention</p>
+            </div>
+          </div>
+          <div class="alert-list">
+            ${
+              lowStockProducts.length === 0 && expiringProducts.length === 0
+                ? '<div class="empty-state">All shelves are healthy and well-stocked.</div>'
+                : lowStockProducts
+                    .slice(0, 5)
+                    .map(
+                      (p) => `
+                <div class="alert-row">
+                  <div>
+                    <strong>${p.emoji} ${esc(p.name)}</strong>
+                    <div style="font-size:0.77rem;color:var(--text-muted);">
+                      ${p.stock === 0 ? '<span class="badge badge-red">Out of Stock</span>' : `<span class="badge badge-amber">Low: ${p.stock} ${esc(p.unit)} left</span>`}
+                      &nbsp;· Min ${p.minStock} · Exp ${formatDate(p.expiryDate)}
+                    </div>
+                  </div>
+                  <button class="btn btn-secondary btn-sm" data-quick-restock="${p.id}">+ Restock 20</button>
+                </div>`
+                    )
+                    .join('')
+            }
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Recent Checkout Bills</h2>
+              <p class="card-subtitle">Latest transactions across registers</p>
+            </div>
+            <button class="btn btn-primary btn-sm" data-nav-go="pos">Open POS</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Customer</th>
+                  <th>Method</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.sales
+                  .slice(0, 5)
+                  .map(
+                    (s) => `
+                  <tr>
+                    <td><button class="btn-secondary btn-sm mono" data-view-receipt="${s.id}">${esc(s.id)}</button></td>
+                    <td>${esc(s.customerName)}</td>
+                    <td><span class="badge badge-slate">${esc(s.paymentMethod)}</span></td>
+                    <td class="num mono"><strong>${formatMoney(s.total)}</strong></td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderPOS() {
+    const q = ui.posSearch.trim().toLowerCase();
+    const filtered = state.products.filter((p) => {
+      const catMatch = ui.posCategory === 'All' || p.category === ui.posCategory;
+      const textMatch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        p.barcode.includes(q);
+      return catMatch && textMatch;
+    });
+
+    const totals = computeCartTotals();
+    const changeDue =
+      ui.cartPaymentMethod === 'Cash' && ui.cashTendered !== ''
+        ? Number(ui.cashTendered) - totals.total
+        : null;
+
+    return `
+      <div class="pos-layout">
+        <div class="pos-catalog">
+          <div class="pos-search-bar">
+            <input type="search" id="posSearchInput" value="${esc(ui.posSearch)}" placeholder="Scan barcode or search item by name / SKU (press Enter on exact barcode)..." />
+          </div>
+
+          <div class="category-pills">
+            ${CATEGORIES.map(
+              (c) => `<button class="pill-btn ${ui.posCategory === c ? 'active' : ''}" data-pos-cat="${esc(c)}">${esc(c)}</button>`
+            ).join('')}
+          </div>
+
+          <div class="pos-product-grid">
+            ${
+              filtered.length === 0
+                ? '<div class="empty-state" style="grid-column:1/-1;">No matching products found.</div>'
+                : filtered
+                    .map((p) => {
+                      const stockBadge =
+                        p.stock === 0
+                          ? '<span class="badge badge-red">Out</span>'
+                          : p.stock <= p.minStock
+                          ? `<span class="badge badge-amber">${p.stock} left</span>`
+                          : `<span class="badge badge-green">${p.stock} in stock</span>`;
+                      return `
+                        <button class="pos-product-card" data-add-cart="${p.id}" ${p.stock === 0 ? 'disabled' : ''}>
+                          <div class="pos-prod-top">
+                            <span class="pos-prod-emoji">${p.emoji}</span>
+                            ${stockBadge}
+                          </div>
+                          <div class="pos-prod-name">${esc(p.name)}</div>
+                          <div class="pos-prod-sku">${esc(p.sku)} · GST ${p.taxRate}%</div>
+                          <div class="pos-prod-bottom">
+                            <span class="pos-prod-price">${formatMoney(p.price)}</span>
+                            <span class="pos-prod-unit">/ ${esc(p.unit)}</span>
+                          </div>
+                        </button>
+                      `;
+                    })
+                    .join('')
+            }
+          </div>
+        </div>
+
+        <aside class="pos-register">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="card-title">Current Basket</h2>
+              <p class="card-subtitle">Cashier: ${esc(getActiveCashier().name)}</p>
+            </div>
+            ${ui.cart.length > 0 ? '<button class="btn btn-danger-soft btn-sm" id="clearCartBtn">Clear</button>' : ''}
+          </div>
+
+          <div class="form-field">
+            <label for="posCustomerSelect">Customer / Loyalty Member</label>
+            <select id="posCustomerSelect" class="select">
+              ${state.customers
+                .map(
+                  (c) =>
+                    `<option value="${c.id}" ${c.id === ui.cartCustomerId ? 'selected' : ''}>${esc(c.name)}${
+                      c.id !== 'CUS-00' ? ` (${c.tier} · ${c.points} pts)` : ''
+                    }</option>`
+                )
+                .join('')}
+            </select>
+          </div>
+
+          <div class="cart-items">
+            ${
+              totals.detailed.length === 0
+                ? '<div class="empty-state">Click products on the left to add items to the bill.</div>'
+                : totals.detailed
+                    .map(
+                      ({ prod, qty, lineSub }) => `
+                  <div class="cart-item">
+                    <div class="cart-item-info">
+                      <div class="cart-item-title">${prod.emoji} ${esc(prod.name)}</div>
+                      <div class="cart-item-sub">${formatMoney(prod.price)} × ${qty} = <strong>${formatMoney(lineSub)}</strong></div>
+                    </div>
+                    <div class="qty-control">
+                      <button class="qty-btn" data-cart-dec="${prod.id}" aria-label="Decrease quantity">-</button>
+                      <span class="qty-val">${qty}</span>
+                      <button class="qty-btn" data-cart-inc="${prod.id}" aria-label="Increase quantity">+</button>
+                    </div>
+                  </div>
+                `
+                    )
+                    .join('')
+            }
+          </div>
+
+          <div class="form-grid" style="gap:10px;">
+            <div class="form-field">
+              <label for="posDiscountInput">Discount (%)</label>
+              <input id="posDiscountInput" type="number" min="0" max="50" class="input" value="${ui.cartDiscountPct}" />
+            </div>
+            <div class="form-field">
+              <label>Payment Mode</label>
+              <div class="payment-tabs">
+                ${['UPI', 'Card', 'Cash']
+                  .map(
+                    (m) =>
+                      `<button type="button" class="pay-tab ${ui.cartPaymentMethod === m ? 'active' : ''}" data-pay-method="${m}">${m}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </div>
+
+          ${
+            ui.cartPaymentMethod === 'Cash'
+              ? `
+            <div class="form-field">
+              <label for="cashTenderedInput">Cash Tendered (₹)</label>
+              <input id="cashTenderedInput" type="number" min="0" step="1" class="input" value="${esc(ui.cashTendered)}" placeholder="Enter cash received..." />
+              ${
+                changeDue !== null
+                  ? `<div style="font-size:0.8rem;font-weight:600;color:${changeDue >= 0 ? 'var(--success-color)' : 'var(--danger-color)'};">
+                      ${changeDue >= 0 ? `Change to return: ${formatMoney(changeDue)}` : `Short by: ${formatMoney(Math.abs(changeDue))}`}
+                     </div>`
+                  : ''
+              }
+            </div>
+          `
+              : ''
+          }
+
+          <div class="pos-summary">
+            <div class="summary-row"><span>Subtotal</span><span class="mono">${formatMoney(totals.subtotal)}</span></div>
+            <div class="summary-row"><span>Discount (${totals.discountPct}%)</span><span class="mono">-${formatMoney(totals.discountAmount)}</span></div>
+            <div class="summary-row"><span>GST / Tax</span><span class="mono">${formatMoney(totals.taxAmount)}</span></div>
+            <div class="summary-row total"><span>Grand Total</span><span class="mono">${formatMoney(totals.total)}</span></div>
+          </div>
+
+          <button class="btn btn-primary" id="completeSaleBtn" ${ui.cart.length === 0 ? 'disabled' : ''} style="width:100%;padding:12px;">
+            Complete Checkout & Print Receipt
+          </button>
+        </aside>
+      </div>
+    `;
+  }
+
+  function renderInventory() {
+    const q = ui.invSearch.trim().toLowerCase();
+    const filtered = state.products.filter((p) => {
+      const catOk = ui.invCategory === 'All' || p.category === ui.invCategory;
+      const textOk =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        p.barcode.includes(q);
+      let filterOk = true;
+      if (ui.invFilter === 'low') filterOk = p.stock > 0 && p.stock <= p.minStock;
+      else if (ui.invFilter === 'out') filterOk = p.stock === 0;
+      else if (ui.invFilter === 'expiring') filterOk = daysUntil(p.expiryDate) <= 5;
+      return catOk && textOk && filterOk;
+    });
+
+    return `
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="invSearchInput" class="input" style="min-width:240px;" value="${esc(ui.invSearch)}" placeholder="Search SKU, barcode, or product..." />
+            <select id="invCatSelect" class="select">
+              ${CATEGORIES.map((c) => `<option value="${esc(c)}" ${ui.invCategory === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+            <select id="invFilterSelect" class="select">
+              <option value="all" ${ui.invFilter === 'all' ? 'selected' : ''}>All Stock States</option>
+              <option value="low" ${ui.invFilter === 'low' ? 'selected' : ''}>Low Stock Only</option>
+              <option value="out" ${ui.invFilter === 'out' ? 'selected' : ''}>Out of Stock</option>
+              <option value="expiring" ${ui.invFilter === 'expiring' ? 'selected' : ''}>Expiring Soon (&le; 5d)</option>
+            </select>
+          </div>
+          <div class="toolbar-filters">
+            <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+            <button class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU / Barcode</th>
+                <th>Category</th>
+                <th class="num">Cost</th>
+                <th class="num">Price (GST)</th>
+                <th>Stock Level</th>
+                <th>Expiry</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filtered.length === 0
+                  ? '<tr><td colspan="8" class="empty-state">No products match your filter.</td></tr>'
+                  : filtered
+                      .map((p) => {
+                        const expDays = daysUntil(p.expiryDate);
+                        const stockBadge =
+                          p.stock === 0
+                            ? '<span class="badge badge-red">Out of Stock</span>'
+                            : p.stock <= p.minStock
+                            ? `<span class="badge badge-amber">Low: ${p.stock} ${esc(p.unit)}</span>`
+                            : `<span class="badge badge-green">${p.stock} ${esc(p.unit)}</span>`;
+                        const expBadge =
+                          expDays <= 2
+                            ? `<span class="badge badge-red">${formatDate(p.expiryDate)} (${expDays}d)</span>`
+                            : expDays <= 5
+                            ? `<span class="badge badge-amber">${formatDate(p.expiryDate)} (${expDays}d)</span>`
+                            : `<span>${formatDate(p.expiryDate)}</span>`;
+
+                        return `
+                          <tr>
+                            <td><strong>${p.emoji} ${esc(p.name)}</strong></td>
+                            <td class="mono" style="font-size:0.78rem;">${esc(p.sku)}<br/><span style="color:var(--text-muted);">${esc(p.barcode)}</span></td>
+                            <td>${esc(p.category)}</td>
+                            <td class="num mono">${formatMoney(p.costPrice)}</td>
+                            <td class="num mono"><strong>${formatMoney(p.price)}</strong><br/><span style="font-size:0.72rem;color:var(--text-muted);">${p.taxRate}% GST</span></td>
+                            <td>${stockBadge}</td>
+                            <td>${expBadge}</td>
+                            <td>
+                              <div style="display:flex;gap:6px;">
+                                <button class="btn btn-secondary btn-sm" data-adjust-stock="${p.id}">Adjust</button>
+                                <button class="btn btn-secondary btn-sm" data-edit-product="${p.id}">Edit</button>
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      })
+                      .join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSales() {
+    const q = ui.salesSearch.trim().toLowerCase();
+    const filtered = state.sales.filter((s) => {
+      const mOk = ui.salesMethod === 'All' || s.paymentMethod === ui.salesMethod;
+      const tOk =
+        !q ||
+        s.id.toLowerCase().includes(q) ||
+        s.customerName.toLowerCase().includes(q) ||
+        s.cashier.toLowerCase().includes(q);
+      return mOk && tOk;
+    });
+
+    const totalRev = filtered.filter((s) => s.status === 'Completed').reduce((a, s) => a + s.total, 0);
+
+    return `
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="salesSearchInput" class="input" style="min-width:250px;" value="${esc(ui.salesSearch)}" placeholder="Search invoice #, customer, or cashier..." />
+            <select id="salesMethodSelect" class="select">
+              <option value="All" ${ui.salesMethod === 'All' ? 'selected' : ''}>All Payment Modes</option>
+              <option value="UPI" ${ui.salesMethod === 'UPI' ? 'selected' : ''}>UPI</option>
+              <option value="Card" ${ui.salesMethod === 'Card' ? 'selected' : ''}>Card</option>
+              <option value="Cash" ${ui.salesMethod === 'Cash' ? 'selected' : ''}>Cash</option>
+            </select>
+          </div>
+          <div>
+            <span style="font-size:0.85rem;color:var(--text-muted);">Completed Total:</span>
+            <strong class="mono" style="font-size:1.05rem;margin-left:6px;">${formatMoney(totalRev)}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice ID</th>
+                <th>Date & Time</th>
+                <th>Customer</th>
+                <th>Cashier</th>
+                <th>Items</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th class="num">Total</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filtered.length === 0
+                  ? '<tr><td colspan="9" class="empty-state">No invoices match your filter.</td></tr>'
+                  : filtered
+                      .map((s) => {
+                        const qtyCount = s.items.reduce((a, i) => a + i.qty, 0);
+                        const statusBadge =
+                          s.status === 'Completed'
+                            ? '<span class="badge badge-green">Completed</span>'
+                            : '<span class="badge badge-red">Refunded</span>';
+                        return `
+                          <tr>
+                            <td class="mono"><strong>${esc(s.id)}</strong></td>
+                            <td>${formatDateTime(s.createdAt)}</td>
+                            <td>${esc(s.customerName)}</td>
+                            <td>${esc(s.cashier)}</td>
+                            <td>${qtyCount} items</td>
+                            <td><span class="badge badge-slate">${esc(s.paymentMethod)}</span></td>
+                            <td>${statusBadge}</td>
+                            <td class="num mono"><strong>${formatMoney(s.total)}</strong></td>
+                            <td>
+                              <div style="display:flex;gap:6px;">
+                                <button class="btn btn-secondary btn-sm" data-view-receipt="${s.id}">Receipt</button>
+                                ${
+                                  s.status === 'Completed'
+                                    ? `<button class="btn btn-danger-soft btn-sm" data-refund-sale="${s.id}">Refund</button>`
+                                    : ''
+                                }
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      })
+                      .join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSuppliers() {
+    return `
+      <section class="dashboard-split-equal">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Purchase Orders</h2>
+              <p class="card-subtitle">Receive shipments to auto-update shelf stock</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="newPoBtn">+ Create PO</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PO #</th>
+                  <th>Product</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Cost</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.purchaseOrders
+                  .map((po) => {
+                    const sup = state.suppliers.find((s) => s.id === po.supplierId);
+                    return `
+                      <tr>
+                        <td class="mono"><strong>${esc(po.id)}</strong><br/><span style="font-size:0.72rem;color:var(--text-muted);">${esc(sup ? sup.name : '')}</span></td>
+                        <td>${esc(po.productName)}<br/><span style="font-size:0.72rem;color:var(--text-muted);">ETA ${formatDate(po.expectedDate)}</span></td>
+                        <td class="num mono">${po.qty}</td>
+                        <td class="num mono">${formatMoney(po.totalCost)}</td>
+                        <td>${po.status === 'Received' ? '<span class="badge badge-green">Received</span>' : '<span class="badge badge-amber">Pending</span>'}</td>
+                        <td>
+                          ${
+                            po.status === 'Pending'
+                              ? `<button class="btn btn-primary btn-sm" data-receive-po="${po.id}">Receive</button>`
+                              : '<span style="color:var(--text-muted);font-size:0.78rem;">Stocked</span>'
+                          }
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Registered Suppliers</h2>
+              <p class="card-subtitle">Approved wholesale & farm vendors</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="addSupplierBtn">+ Add Supplier</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Supplier</th>
+                  <th>Category</th>
+                  <th>Contact</th>
+                  <th>Lead Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.suppliers
+                  .map(
+                    (sup) => `
+                  <tr>
+                    <td><strong>${esc(sup.name)}</strong><br/><span style="font-size:0.74rem;color:var(--text-muted);">${esc(sup.email)}</span></td>
+                    <td><span class="badge badge-blue">${esc(sup.category)}</span></td>
+                    <td>${esc(sup.contact)}<br/><span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${esc(sup.phone)}</span></td>
+                    <td>${sup.leadDays} day(s)</td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderCustomers() {
+    const members = state.customers.filter((c) => c.id !== 'CUS-00');
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Loyalty Program Directory</h2>
+            <p class="card-subtitle">Earn 1 point per ₹25 spent · Auto-upgrades to Silver (₹10k) and Gold (₹25k)</p>
+          </div>
+          <button class="btn btn-primary" id="addCustomerBtn">+ Add Member</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Loyalty Tier</th>
+                <th class="num">Points</th>
+                <th class="num">Lifetime Spend</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${members
+                .map((c) => {
+                  const tierBadge =
+                    c.tier === 'Gold'
+                      ? 'badge-amber'
+                      : c.tier === 'Silver'
+                      ? 'badge-blue'
+                      : 'badge-slate';
+                  return `
+                    <tr>
+                      <td><strong>${esc(c.name)}</strong><br/><span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${esc(c.id)}</span></td>
+                      <td class="mono">${esc(c.phone)}</td>
+                      <td>${esc(c.email)}</td>
+                      <td><span class="badge ${tierBadge}">${esc(c.tier)}</span></td>
+                      <td class="num mono"><strong>${c.points}</strong> pts</td>
+                      <td class="num mono">${formatMoney(c.totalSpent)}</td>
+                    </tr>
+                  `;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderStaff() {
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Store Team & Register Assignment</h2>
+            <p class="card-subtitle">Switch active cashier for POS terminal or toggle shift status</p>
+          </div>
+          <button class="btn btn-primary" id="addStaffBtn">+ Add Staff</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Role</th>
+                <th>Register / Zone</th>
+                <th>Shift Schedule</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.staff
+                .map((st) => {
+                  const isActiveCashier = st.id === state.activeCashierId;
+                  return `
+                    <tr>
+                      <td>
+                        <strong>${esc(st.name)}</strong>
+                        ${isActiveCashier ? '<span class="badge badge-green" style="margin-left:6px;">Active POS</span>' : ''}
+                      </td>
+                      <td>${esc(st.role)}</td>
+                      <td class="mono">${esc(st.register)}</td>
+                      <td>${esc(st.shift)}</td>
+                      <td>
+                        <span class="badge ${st.status === 'On Duty' ? 'badge-green' : 'badge-slate'}">${esc(st.status)}</span>
+                      </td>
+                      <td>
+                        <div style="display:flex;gap:6px;">
+                          <button class="btn btn-secondary btn-sm" data-toggle-shift="${st.id}">Toggle Shift</button>
+                          ${
+                            !isActiveCashier
+                              ? `<button class="btn btn-primary btn-sm" data-set-cashier="${st.id}">Set Active Cashier</button>`
+                              : ''
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- Modals for Forms ----------
+  function showProductModal(existingId = null) {
+    const prod = existingId ? state.products.find((p) => p.id === existingId) : null;
+    openModal(
+      prod ? `Edit Product — ${prod.sku}` : 'Add New Product',
+      `
+      <form id="productForm" class="form-grid">
+        <div class="form-field full">
+          <label>Product Name</label>
+          <input name="name" class="input" required value="${esc(prod ? prod.name : '')}" placeholder="e.g., Organic Almond Milk" />
+        </div>
+        <div class="form-field">
+          <label>SKU</label>
+          <input name="sku" class="input" required value="${esc(prod ? prod.sku : '')}" placeholder="DRY-209" />
+        </div>
+        <div class="form-field">
+          <label>Barcode</label>
+          <input name="barcode" class="input" required value="${esc(prod ? prod.barcode : '890' + Math.floor(100000 + Math.random() * 899999))}" />
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select name="category" class="select">
+            ${CATEGORIES.filter((c) => c !== 'All')
+              .map((c) => `<option value="${esc(c)}" ${prod && prod.category === c ? 'selected' : ''}>${esc(c)}</option>`)
+              .join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Emoji Icon</label>
+          <input name="emoji" class="input" value="${esc(prod ? prod.emoji : '🛒')}" maxlength="4" />
+        </div>
+        <div class="form-field">
+          <label>Cost Price (₹)</label>
+          <input name="costPrice" type="number" step="0.01" min="0" class="input" required value="${prod ? prod.costPrice : ''}" />
+        </div>
+        <div class="form-field">
+          <label>Selling Price (₹)</label>
+          <input name="price" type="number" step="0.01" min="0" class="input" required value="${prod ? prod.price : ''}" />
+        </div>
+        <div class="form-field">
+          <label>Unit (kg, 1L, pack)</label>
+          <input name="unit" class="input" required value="${esc(prod ? prod.unit : 'pack')}" />
+        </div>
+        <div class="form-field">
+          <label>GST Rate (%)</label>
+          <select name="taxRate" class="select">
+            ${[0, 5, 12, 18].map((r) => `<option value="${r}" ${prod && prod.taxRate === r ? 'selected' : ''}>${r}%</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Current Stock</label>
+          <input name="stock" type="number" min="0" class="input" required value="${prod ? prod.stock : 25}" />
+        </div>
+        <div class="form-field">
+          <label>Minimum Stock Alert</label>
+          <input name="minStock" type="number" min="1" class="input" required value="${prod ? prod.minStock : 10}" />
+        </div>
+        <div class="form-field">
+          <label>Expiry Date</label>
+          <input name="expiryDate" type="date" class="input" required value="${prod ? prod.expiryDate : FreshMartStore.isoDaysFromNow(30)}" />
+        </div>
+        <div class="form-field">
+          <label>Supplier</label>
+          <select name="supplierId" class="select">
+            ${state.suppliers
+              .map((s) => `<option value="${s.id}" ${prod && prod.supplierId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`)
+              .join('')}
+          </select>
+        </div>
+        <div class="form-field full modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelModalFormBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">${prod ? 'Save Changes' : 'Create Product'}</button>
+        </div>
+      </form>
+    `
+    );
+
+    document.getElementById('cancelModalFormBtn').addEventListener('click', closeModal);
+    document.getElementById('productForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        id: prod ? prod.id : `PRD-${Date.now().toString().slice(-4)}`,
+        name: fd.get('name').trim(),
+        sku: fd.get('sku').trim().toUpperCase(),
+        barcode: fd.get('barcode').trim(),
+        category: fd.get('category'),
+        emoji: fd.get('emoji').trim() || '🛒',
+        costPrice: Number(fd.get('costPrice')),
+        price: Number(fd.get('price')),
+        unit: fd.get('unit').trim(),
+        taxRate: Number(fd.get('taxRate')),
+        stock: Number(fd.get('stock')),
+        minStock: Number(fd.get('minStock')),
+        expiryDate: fd.get('expiryDate'),
+        supplierId: fd.get('supplierId')
+      };
+
+      if (prod) {
+        Object.assign(prod, payload);
+        showToast(`Updated ${prod.name}`);
+      } else {
+        state.products.unshift(payload);
+        showToast(`Added ${payload.name} to inventory`);
+      }
+      persist();
+      closeModal();
+      renderView();
+    });
+  }
+
+  function showAdjustStockModal(productId) {
+    const prod = state.products.find((p) => p.id === productId);
+    if (!prod) return;
+    openModal(
+      `Adjust Stock — ${prod.name}`,
+      `
+      <form id="adjustStockForm" class="form-grid">
+        <div class="form-field full">
+          <p style="margin:0;color:var(--text-secondary);">Current Stock: <strong>${prod.stock} ${esc(prod.unit)}</strong></p>
+        </div>
+        <div class="form-field">
+          <label>Adjustment Type</label>
+          <select name="mode" class="select">
+            <option value="add">Restock (+ Add)</option>
+            <option value="remove">Damage / Shrinkage (- Remove)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Quantity (${esc(prod.unit)})</label>
+          <input name="qty" type="number" min="1" value="10" class="input" required />
+        </div>
+        <div class="form-field full modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelAdjustBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply Adjustment</button>
+        </div>
+      </form>
+    `
+    );
+    document.getElementById('cancelAdjustBtn').addEventListener('click', closeModal);
+    document.getElementById('adjustStockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const qty = Number(fd.get('qty'));
+      if (fd.get('mode') === 'add') {
+        prod.stock += qty;
+        showToast(`Added +${qty} ${prod.unit} to ${prod.name}`);
+      } else {
+        prod.stock = Math.max(0, prod.stock - qty);
+        showToast(`Removed ${qty} ${prod.unit} from ${prod.name}`, 'warn');
+      }
+      persist();
+      closeModal();
+      renderView();
+    });
+  }
+
+  function showNewPoModal() {
+    openModal(
+      'Create Purchase Order',
+      `
+      <form id="poForm" class="form-grid">
+        <div class="form-field full">
+          <label>Product to Replenish</label>
+          <select name="productId" class="select">
+            ${state.products
+              .map((p) => `<option value="${p.id}">${esc(p.name)} (Stock: ${p.stock} ${esc(p.unit)} · Cost ${formatMoney(p.costPrice)})</option>`)
+              .join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Order Quantity</label>
+          <input name="qty" type="number" min="1" value="25" class="input" required />
+        </div>
+        <div class="form-field">
+          <label>Expected Delivery Date</label>
+          <input name="expectedDate" type="date" value="${FreshMartStore.isoDaysFromNow(2)}" class="input" required />
+        </div>
+        <div class="form-field full modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelPoBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Issue Purchase Order</button>
+        </div>
+      </form>
+    `
+    );
+    document.getElementById('cancelPoBtn').addEventListener('click', closeModal);
+    document.getElementById('poForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const prod = state.products.find((p) => p.id === fd.get('productId'));
+      if (!prod) return;
+      const qty = Number(fd.get('qty'));
+      const po = {
+        id: `PO-${state.nextPoNum++}`,
+        supplierId: prod.supplierId,
+        productId: prod.id,
+        productName: prod.name,
+        qty,
+        unitCost: prod.costPrice,
+        totalCost: qty * prod.costPrice,
+        status: 'Pending',
+        expectedDate: fd.get('expectedDate'),
+        createdAt: new Date().toISOString()
+      };
+      state.purchaseOrders.unshift(po);
+      persist();
+      closeModal();
+      renderView();
+      showToast(`Purchase Order ${po.id} issued`);
+    });
+  }
+
+  function showAddSupplierModal() {
+    openModal(
+      'Add New Supplier',
+      `
+      <form id="supplierForm" class="form-grid">
+        <div class="form-field full">
+          <label>Company Name</label>
+          <input name="name" class="input" required placeholder="e.g., FreshHarvest Distributors" />
+        </div>
+        <div class="form-field">
+          <label>Primary Category</label>
+          <select name="category" class="select">
+            ${CATEGORIES.filter((c) => c !== 'All').map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Lead Time (Days)</label>
+          <input name="leadDays" type="number" min="1" value="2" class="input" required />
+        </div>
+        <div class="form-field">
+          <label>Contact Person</label>
+          <input name="contact" class="input" required />
+        </div>
+        <div class="form-field">
+          <label>Phone</label>
+          <input name="phone" class="input" required placeholder="+91 98..." />
+        </div>
+        <div class="form-field full">
+          <label>Email</label>
+          <input name="email" type="email" class="input" required />
+        </div>
+        <div class="form-field full modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelSupBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Supplier</button>
+        </div>
+      </form>
+    `
+    );
+    document.getElementById('cancelSupBtn').addEventListener('click', closeModal);
+    document.getElementById('supplierForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.suppliers.push({
+        id: `SUP-${Date.now().toString().slice(-3)}`,
+        name: fd.get('name').trim(),
+        category: fd.get('category'),
+        leadDays: Number(fd.get('leadDays')),
+        contact: fd.get('contact').trim(),
+        phone: fd.get('phone').trim(),
+        email: fd.get('email').trim()
+      });
+      persist();
+      closeModal();
+      renderView();
+      showToast('Supplier added');
+    });
+  }
+
+  function showAddCustomerModal() {
+    openModal(
+      'Enroll Loyalty Member',
+      `
+      <form id="customerForm" class="form-grid">
+        <div class="form-field full">
+          <label>Full Name</label>
+          <input name="name" class="input" required />
+        </div>
+        <div class="form-field">
+          <label>Phone Number</label>
+          <input name="phone" class="input" required placeholder="+91 98..." />
+        </div>
+        <div class="form-field">
+          <label>Email Address</label>
+          <input name="email" type="email" class="input" required />
+        </div>
+        <div class="form-field full modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelCusBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Member</button>
+        </div>
+      </form>
+    `
+    );
+    document.getElementById('cancelCusBtn').addEventListener('click', closeModal);
+    document.getElementById('customerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.customers.push({
+        id: `CUS-${Date.now().toString().slice(-3)}`,
+        name: fd.get('name').trim(),
+        phone: fd.get('phone').trim(),
+        email: fd.get('email').trim(),
+        tier: 'Bronze',
+        points: 50,
+        totalSpent: 0
+      });
+      persist();
+      closeModal();
+      renderView();
+      showToast('Loyalty member enrolled (+50 welcome pts)');
+    });
+  }
+
+  function showAddStaffModal() {
+    openModal(
+      'Add Store Staff Member',
+      `
+      <form id="staffForm" class="form-grid">
+        <div class="form-field full">
+          <label>Full Name</label>
+          <input name="name" class="input" required />
+        </div>
+        <div class="form-field">
+          <label>Role</label>
+          <select name="role" class="select">
+            <option>Cashier</option>
+            <option>Lead Cashier</option>
+            <option>Inventory Clerk</option>
+            <option>Store Manager</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Register / Zone</label>
+          <input name="register" class="input" value="POS-02" required />
+        </div>
+        <div class="form-field full">
+          <label>Shift Schedule</label>
+          <input name="shift" class="input" value="Evening (14:00 - 22:00)" required />
+        </div>
+        <div class="form-field full modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelStfBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Staff</button>
+        </div>
+      </form>
+    `
+    );
+    document.getElementById('cancelStfBtn').addEventListener('click', closeModal);
+    document.getElementById('staffForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.staff.push({
+        id: `STF-${Date.now().toString().slice(-3)}`,
+        name: fd.get('name').trim(),
+        role: fd.get('role'),
+        register: fd.get('register').trim(),
+        shift: fd.get('shift').trim(),
+        status: 'On Duty'
+      });
+      persist();
+      closeModal();
+      renderView();
+      showToast('Staff member added');
+    });
+  }
+
+  function exportInventoryCsv() {
+    const headers = ['ID', 'SKU', 'Barcode', 'Name', 'Category', 'CostPrice', 'SellingPrice', 'TaxPct', 'Stock', 'MinStock', 'ExpiryDate'];
+    const rows = state.products.map((p) =>
+      [p.id, p.sku, p.barcode, `"${p.name.replace(/"/g, '""')}"`, `"${p.category}"`, p.costPrice, p.price, p.taxRate, p.stock, p.minStock, p.expiryDate].join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `freshmart-inventory-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Inventory CSV exported');
+  }
+
+  // ---------- Main Render & Event Binding ----------
+  function renderView() {
+    const container = document.getElementById('viewContainer');
+    const activeElId = document.activeElement ? document.activeElement.id : null;
+    const selStart = document.activeElement && typeof document.activeElement.selectionStart === 'number' ? document.activeElement.selectionStart : null;
+
+    if (ui.view === 'dashboard') container.innerHTML = renderDashboard();
+    else if (ui.view === 'pos') container.innerHTML = renderPOS();
+    else if (ui.view === 'inventory') container.innerHTML = renderInventory();
+    else if (ui.view === 'sales') container.innerHTML = renderSales();
+    else if (ui.view === 'suppliers') container.innerHTML = renderSuppliers();
+    else if (ui.view === 'customers') container.innerHTML = renderCustomers();
+    else if (ui.view === 'staff') container.innerHTML = renderStaff();
+
+    bindViewEvents();
+
+    // Preserve typing focus on search inputs across re-renders
+    if (activeElId && document.getElementById(activeElId)) {
+      const el = document.getElementById(activeElId);
+      el.focus();
+      if (selStart !== null && typeof el.setSelectionRange === 'function') {
+        try {
+          el.setSelectionRange(selStart, selStart);
+        } catch {
+          // ignore for non-text inputs
+        }
+      }
+    }
+  }
+
+  function bindViewEvents() {
+    const container = document.getElementById('viewContainer');
+
+    container.querySelectorAll('[data-nav-go]').forEach((btn) =>
+      btn.addEventListener('click', () => setView(btn.dataset.navGo))
+    );
+
+    container.querySelectorAll('[data-view-receipt]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const inv = state.sales.find((s) => s.id === btn.dataset.viewReceipt);
+        if (inv) showReceiptModal(inv);
+      })
+    );
+
+    container.querySelectorAll('[data-quick-restock]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const prod = state.products.find((p) => p.id === btn.dataset.quickRestock);
+        if (!prod) return;
+        prod.stock += 20;
+        persist();
+        renderView();
+        showToast(`Restocked +20 ${prod.unit} of ${prod.name}`);
+      })
+    );
+
+    // POS events
+    const posSearch = document.getElementById('posSearchInput');
+    if (posSearch) {
+      posSearch.addEventListener('input', (e) => {
+        ui.posSearch = e.target.value;
+        renderView();
+      });
+      posSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const val = e.target.value.trim().toLowerCase();
+          const exact = state.products.find((p) => p.barcode === val || p.sku.toLowerCase() === val);
+          if (exact) {
+            e.preventDefault();
+            addToCart(exact.id);
+            ui.posSearch = '';
+            renderView();
+          }
+        }
+      });
+    }
+
+    container.querySelectorAll('[data-pos-cat]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        ui.posCategory = btn.dataset.posCat;
+        renderView();
+      })
+    );
+    container.querySelectorAll('[data-add-cart]').forEach((btn) =>
+      btn.addEventListener('click', () => addToCart(btn.dataset.addCart))
+    );
+    container.querySelectorAll('[data-cart-inc]').forEach((btn) =>
+      btn.addEventListener('click', () => updateCartQty(btn.dataset.cartInc, 1))
+    );
+    container.querySelectorAll('[data-cart-dec]').forEach((btn) =>
+      btn.addEventListener('click', () => updateCartQty(btn.dataset.cartDec, -1))
+    );
+
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    if (clearCartBtn) {
+      clearCartBtn.addEventListener('click', () => {
+        ui.cart = [];
+        updateNavBadges();
+        renderView();
+      });
+    }
+
+    const posCustSelect = document.getElementById('posCustomerSelect');
+    if (posCustSelect) {
+      posCustSelect.addEventListener('change', (e) => {
+        ui.cartCustomerId = e.target.value;
+      });
+    }
+
+    const posDiscInput = document.getElementById('posDiscountInput');
+    if (posDiscInput) {
+      posDiscInput.addEventListener('input', (e) => {
+        ui.cartDiscountPct = e.target.value;
+        renderView();
+      });
+    }
+
+    container.querySelectorAll('[data-pay-method]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        ui.cartPaymentMethod = btn.dataset.payMethod;
+        renderView();
+      })
+    );
+
+    const cashInput = document.getElementById('cashTenderedInput');
+    if (cashInput) {
+      cashInput.addEventListener('input', (e) => {
+        ui.cashTendered = e.target.value;
+        renderView();
+      });
+    }
+
+    const completeBtn = document.getElementById('completeSaleBtn');
+    if (completeBtn) completeBtn.addEventListener('click', completeSale);
+
+    // Inventory events
+    const invSearch = document.getElementById('invSearchInput');
+    if (invSearch) {
+      invSearch.addEventListener('input', (e) => {
+        ui.invSearch = e.target.value;
+        renderView();
+      });
+    }
+    const invCat = document.getElementById('invCatSelect');
+    if (invCat) {
+      invCat.addEventListener('change', (e) => {
+        ui.invCategory = e.target.value;
+        renderView();
+      });
+    }
+    const invFilter = document.getElementById('invFilterSelect');
+    if (invFilter) {
+      invFilter.addEventListener('change', (e) => {
+        ui.invFilter = e.target.value;
+        renderView();
+      });
+    }
+    const addProdBtn = document.getElementById('addProductBtn');
+    if (addProdBtn) addProdBtn.addEventListener('click', () => showProductModal(null));
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportInventoryCsv);
+
+    container.querySelectorAll('[data-edit-product]').forEach((btn) =>
+      btn.addEventListener('click', () => showProductModal(btn.dataset.editProduct))
+    );
+    container.querySelectorAll('[data-adjust-stock]').forEach((btn) =>
+      btn.addEventListener('click', () => showAdjustStockModal(btn.dataset.adjustStock))
+    );
+
+    // Sales events
+    const salesSearch = document.getElementById('salesSearchInput');
+    if (salesSearch) {
+      salesSearch.addEventListener('input', (e) => {
+        ui.salesSearch = e.target.value;
+        renderView();
+      });
+    }
+    const salesMethod = document.getElementById('salesMethodSelect');
+    if (salesMethod) {
+      salesMethod.addEventListener('change', (e) => {
+        ui.salesMethod = e.target.value;
+        renderView();
+      });
+    }
+    container.querySelectorAll('[data-refund-sale]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const inv = state.sales.find((s) => s.id === btn.dataset.refundSale);
+        if (!inv || inv.status !== 'Completed') return;
+        inv.status = 'Refunded';
+        for (const item of inv.items) {
+          const prod = state.products.find((p) => p.id === item.productId);
+          if (prod) prod.stock += item.qty;
+        }
+        persist();
+        renderView();
+        showToast(`Refunded ${inv.id} and restored items to stock`, 'warn');
+      })
+    );
+
+    // Suppliers & POs
+    const newPoBtn = document.getElementById('newPoBtn');
+    if (newPoBtn) newPoBtn.addEventListener('click', showNewPoModal);
+    const addSupBtn = document.getElementById('addSupplierBtn');
+    if (addSupBtn) addSupBtn.addEventListener('click', showAddSupplierModal);
+    container.querySelectorAll('[data-receive-po]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const po = state.purchaseOrders.find((p) => p.id === btn.dataset.receivePo);
+        if (!po || po.status === 'Received') return;
+        po.status = 'Received';
+        const prod = state.products.find((p) => p.id === po.productId);
+        if (prod) prod.stock += po.qty;
+        persist();
+        renderView();
+        showToast(`${po.id} received (+${po.qty} added to ${po.productName})`);
+      })
+    );
+
+    // Customers
+    const addCusBtn = document.getElementById('addCustomerBtn');
+    if (addCusBtn) addCusBtn.addEventListener('click', showAddCustomerModal);
+
+    // Staff
+    const addStfBtn = document.getElementById('addStaffBtn');
+    if (addStfBtn) addStfBtn.addEventListener('click', showAddStaffModal);
+    container.querySelectorAll('[data-toggle-shift]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const st = state.staff.find((s) => s.id === btn.dataset.toggleShift);
+        if (!st) return;
+        st.status = st.status === 'On Duty' ? 'Off Duty' : 'On Duty';
+        persist();
+        renderView();
+        showToast(`${st.name} marked ${st.status}`);
+      })
+    );
+    container.querySelectorAll('[data-set-cashier]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.activeCashierId = btn.dataset.setCashier;
+        persist();
+        renderView();
+        showToast(`Active POS cashier switched to ${getActiveCashier().name}`);
+      })
+    );
+  }
+
+  // ---------- Global Chrome Init ----------
+  function updateClock() {
+    const el = document.getElementById('liveClock');
+    if (el) {
+      el.textContent = new Date().toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+  }
+
+  document.querySelectorAll('.nav-item').forEach((btn) =>
+    btn.addEventListener('click', () => setView(btn.dataset.view))
+  );
+
+  document.getElementById('quickPosBtn').addEventListener('click', () => setView('pos'));
+  document.getElementById('openSidebarBtn').addEventListener('click', () =>
+    document.getElementById('sidebar').classList.add('open')
+  );
+  document.getElementById('closeSidebarBtn').addEventListener('click', () =>
+    document.getElementById('sidebar').classList.remove('open')
+  );
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  });
+
+  document.getElementById('resetDemoBtn').addEventListener('click', () => {
+    state = FreshMartStore.resetState();
+    ui.cart = [];
+    ui.cartDiscountPct = 0;
+    ui.cashTendered = '';
+    updateNavBadges();
+    renderView();
+    showToast('Demo supermarket data restored');
+  });
+
+  document.getElementById('globalSearchInput').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const q = e.target.value.trim();
+    if (!q) return;
+    if (q.toUpperCase().startsWith('INV-')) {
+      ui.salesSearch = q;
+      setView('sales');
+    } else {
+      ui.invSearch = q;
+      setView('inventory');
+    }
+  });
+
+  // ---------- PWA Service Worker & Install Prompt ----------
+  let deferredInstallPrompt = null;
+  const installAppBtn = document.getElementById('installAppBtn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installAppBtn) installAppBtn.hidden = false;
+  });
+
+  if (installAppBtn) {
+    installAppBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('FreshMart OS installed as a web app');
+      }
+      deferredInstallPrompt = null;
+      installAppBtn.hidden = true;
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installAppBtn) installAppBtn.hidden = true;
+    showToast('FreshMart OS added to your device');
+  });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // Service worker registration skipped if blocked
+      });
+    });
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  updateNavBadges();
+  renderView();
+})();
+
+  </script>
+</body>
+</html>
