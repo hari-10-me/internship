@@ -1,0 +1,14 @@
+FreshMart OS — Official Grocery & Retail Store Knowledge Base
+
+1. Store Overview
+FreshMart OS is a complete grocery and retail store management system for managing products, inventory stock, customer orders, POS billing, and store analytics.
+
+2. Inventory & Stock Management
+Products are tracked with SKU/ID, name, category, unit price, current stock quantity, and minimum stock threshold.
+Items at or below their minimum stock threshold are flagged as Low Stock or Out of Stock for quick restocking.
+
+3. Orders & Billing
+Cashiers and staff can create customer orders, apply quantities, calculate totals automatically, and view order history and total revenue.
+
+4. Customers & Loyalty
+FreshMart OS stores customer profiles, contact details, and order history to support repeat shoppers and store analytics.
